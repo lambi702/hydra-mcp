@@ -7,6 +7,7 @@
 - [Local servers (stdio)](local-servers.md): run `npx`/`uvx` MCP servers once per account
 - [How it works](architecture.md): broker and router modes, OAuth flows, storage, code map
 - [Security model](security.md): what is stored and encrypted, threat model, hardening
+- [Running on a VPS](deploy-vps.md): always on, HTTPS with Caddy, admin page on your tailnet only
 - [Configuration](configuration.md): settings, data directory, running in the background
 - [Troubleshooting](troubleshooting.md): common errors and fixes
 - [Maintainers](maintainers.md): releases, repository settings

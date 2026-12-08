@@ -6,6 +6,14 @@ All notable changes to hydra-mcp are listed here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Deployment on a VPS (`deploy/vps/`, [guide](docs/deploy-vps.md)): Docker Compose with Caddy
+  (automatic HTTPS) forwarding only `/mcp` and the app login to the internet, the admin page
+  reachable only from your tailnet through `tailscale serve --tls-terminated-tcp`, a hardened
+  systemd unit for installs without Docker, and `check.sh` to verify from the outside what the
+  internet can and cannot reach. A test keeps Caddy's path list identical to the proxy's.
+
 ### Fixed
 
 - Google connectors: the guides now list enrollment of the Google Cloud project in the Workspace

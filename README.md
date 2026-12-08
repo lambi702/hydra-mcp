@@ -129,6 +129,7 @@ Per-connector guides: [docs/connectors.md](docs/connectors.md). Missing one?
 | [Connector guides](docs/connectors.md) | What each service needs, multi-account notes, pitfalls, official docs |
 | [How it works](docs/architecture.md) | Broker and router modes, the OAuth flows, tool aggregation, storage |
 | [Security model](docs/security.md) | What is stored, what is encrypted, threat model, hardening |
+| [Running on a VPS](docs/deploy-vps.md) | Always on, own HTTPS address for claude.ai (Caddy), admin page reachable only from your tailnet |
 | [Configuration](docs/configuration.md) | Environment variables, data directory, ports, running as a service |
 | [Troubleshooting](docs/troubleshooting.md) | Common errors and how to fix them |
 | [Contributing](CONTRIBUTING.md) | Dev setup, tests, adding a connector, pull requests |
