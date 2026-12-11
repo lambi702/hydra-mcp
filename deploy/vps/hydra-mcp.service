@@ -1,0 +1,45 @@
+# hydra-mcp as a systemd service, without Docker (bare metal). Pair it with Caddy installed from
+# the distribution (Caddyfile in this folder, HYDRA_UPSTREAM=127.0.0.1:8765). See
+# docs/deploy-vps.md, "Without Docker".
+#
+#   sudo cp deploy/vps/hydra-mcp.service /etc/systemd/system/
+#   sudo systemctl daemon-reload && sudo systemctl enable --now hydra-mcp
+
+[Unit]
+Description=hydra-mcp, multi-account MCP proxy
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=hydra
+Group=hydra
+EnvironmentFile=/etc/hydra-mcp/env
+Environment=HYDRA_MCP_HOST=127.0.0.1
+Environment=HYDRA_MCP_PORT=8765
+Environment=HYDRA_MCP_DATA_DIR=/var/lib/hydra-mcp
+ExecStart=/opt/hydra-mcp/venv/bin/hydra-mcp serve
+Restart=on-failure
+RestartSec=3
+
+# /var/lib/hydra-mcp, owned by hydra, mode 0700
+StateDirectory=hydra-mcp
+StateDirectoryMode=0700
+UMask=0077
+
+# Hardening: the service only needs its state directory and the network.
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+CapabilityBoundingSet=
+
+[Install]
+WantedBy=multi-user.target

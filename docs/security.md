@@ -135,7 +135,9 @@ your machine). Prefer a tunnel you trust with that content.
 - Exposing the proxy to a network by binding it elsewhere than `127.0.0.1`. Use a tunnel and
   `HYDRA_MCP_EXTERNAL_URL` instead, which keeps the admin surface local. If you bind it
   elsewhere anyway, put it behind TLS and a firewall, and know that anyone who reaches
-  `/a/{account}/mcp` can use router mode.
+  `/a/{account}/mcp` can use router mode. On a server, follow [the VPS guide](deploy-vps.md):
+  the proxy stays on loopback, Caddy forwards only the public paths, and the admin page is
+  reached through `tailscale serve` on your tailnet.
 
 ## Hardening checklist
 

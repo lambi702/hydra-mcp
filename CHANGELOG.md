@@ -6,11 +6,20 @@ All notable changes to hydra-mcp are listed here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Deployment on a VPS (`deploy/vps/`, [guide](docs/deploy-vps.md)): Docker Compose with Caddy
+  (automatic HTTPS) forwarding only `/mcp` and the app login to the internet, the admin page
+  reachable only from your tailnet through `tailscale serve --tls-terminated-tcp`, a hardened
+  systemd unit for installs without Docker, and `check.sh` to verify from the outside what the
+  internet can and cannot reach. A test keeps Caddy's path list identical to the proxy's.
+
 ### Fixed
 
 - Clients: a **Setup** button shows the setup for every app without replacing the key. Before,
   the only way to see the claude.ai or Claude Desktop setup of a client that had a key was
   **New key**, which silently broke the apps using the old key. `GET /admin/api/setup`.
+- Report an occupied port before printing connection links for `hydra-mcp serve`.
 - Google connectors: the guides now list enrollment of the Google Cloud project in the Workspace
   Developer Preview as a required step (found testing Gmail with a real account: login works,
   every tool call is refused until the project is enrolled).

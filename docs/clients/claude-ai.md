@@ -13,6 +13,10 @@ claude.ai servers --HTTPS--> tunnel --> hydra-mcp on your machine --> Gmail, Jir
 
 What you need: a Claude plan that allows custom connectors, hydra-mcp running, and a tunnel.
 
+Running hydra-mcp on a server instead? It has its own HTTPS address and needs no tunnel: follow
+[Running hydra-mcp on a VPS](../deploy-vps.md), then go straight to step 3 with
+`https://<your domain>/mcp`.
+
 ## 1. Pick a tunnel with a stable address
 
 The connector URL is saved in claude.ai, so it should not change. Port 443 only: claude.ai does

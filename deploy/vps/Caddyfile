@@ -1,0 +1,41 @@
+# Caddy in front of hydra-mcp. HTTPS certificates are obtained and renewed automatically.
+#
+# Only the paths an app on the internet needs are forwarded. hydra-mcp enforces the same list on
+# its side (ExposureGuard in proxy/src/hydra_mcp/app.py: a request carrying X-Forwarded-For,
+# which Caddy always adds, is treated as external); this is a second, independent wall.
+# The two lists are kept in sync by a test (proxy/tests/test_deploy.py).
+#
+# HYDRA_DOMAIN: the public name (DNS A/AAAA record pointing to this server).
+# HYDRA_UPSTREAM: where hydra-mcp listens; hydra-mcp:8765 in Docker, 127.0.0.1:8765 bare metal.
+#
+# The admin page is not served here: it is on your tailnet only (tailscale serve, see
+# docs/deploy-vps.md).
+
+{$HYDRA_DOMAIN} {
+	@public path /mcp /healthz /oauth/authorize /oauth/token /oauth/register /oauth/revoke /.well-known/oauth-* /.well-known/openid-configuration*
+
+	handle @public {
+		reverse_proxy {$HYDRA_UPSTREAM:127.0.0.1:8765} {
+			# MCP responses may stream (text/event-stream): send bytes as they come.
+			flush_interval -1
+		}
+	}
+
+	# Admin page and API, provider callbacks, router mode: never on the internet.
+	handle {
+		respond "not found" 404
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		Referrer-Policy no-referrer
+		-Server
+	}
+
+	# Access log on stdout (docker compose logs caddy). Caddy redacts Authorization headers.
+	log {
+		output stdout
+		format json
+	}
+}

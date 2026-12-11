@@ -85,6 +85,9 @@ Restart=on-failure
 WantedBy=default.target
 ```
 
+**On a server**: see [Running hydra-mcp on a VPS](deploy-vps.md) (Docker Compose with Caddy, or
+a hardened systemd unit).
+
 **Docker**: `--restart unless-stopped` on `docker run`, or `docker compose up -d` with the
 repository's [`compose.yaml`](../compose.yaml), keeps it running across reboots.
 

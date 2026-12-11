@@ -1,0 +1,60 @@
+# hydra-mcp on a VPS: Caddy (HTTPS, Let's Encrypt) in front of the proxy.
+#
+#   cp .env.example .env && $EDITOR .env      # your domain
+#   docker compose up -d --build
+#   docker compose exec hydra-mcp hydra-mcp admin-token
+#
+# Two doors, two audiences:
+#   https://HYDRA_DOMAIN        internet, through Caddy: only /mcp and the OAuth login of apps
+#   https://HYDRA_ADMIN_URL     your tailnet only, through `tailscale serve`: the admin page
+# hydra-mcp itself listens on the VPS's loopback (127.0.0.1:8765) and nowhere else.
+# Full guide: docs/deploy-vps.md
+name: hydra-mcp-vps
+
+services:
+  hydra-mcp:
+    # Built from this checkout (git checkout a release tag first). To run a published image
+    # instead, set HYDRA_IMAGE=ghcr.io/lambi702/hydra-mcp:<version> and HYDRA_PULL_POLICY=always.
+    image: ${HYDRA_IMAGE:-hydra-mcp:local}
+    pull_policy: ${HYDRA_PULL_POLICY:-build}
+    build:
+      context: ../..
+    environment:
+      # The private address of the admin page, on your tailnet (tailscale serve). Provider logins
+      # come back to <this>/oauth/callback in your browser, so it must be exactly that URL.
+      HYDRA_MCP_PUBLIC_URL: ${HYDRA_ADMIN_URL:?set HYDRA_ADMIN_URL in deploy/vps/.env}
+      # The address apps on the internet use (claude.ai, Claude Desktop, Claude Code elsewhere).
+      HYDRA_MCP_EXTERNAL_URL: https://${HYDRA_DOMAIN:?set HYDRA_DOMAIN in deploy/vps/.env}
+      # The image has no Node.js or uv: local (stdio) servers cannot run in it anyway. Turning
+      # them off also means a leaked admin token cannot start programs on the VPS.
+      HYDRA_MCP_STDIO_ENABLED: ${HYDRA_STDIO_ENABLED:-false}
+    ports:
+      # Loopback of the VPS only: tailscale serve and Caddy reach it, the internet does not.
+      # Never "8765:8765".
+      - "127.0.0.1:8765:8765"
+    volumes:
+      - data:/data # database, vault key, admin token: back it up (docs/deploy-vps.md)
+    restart: unless-stopped
+
+  caddy:
+    image: ${CADDY_IMAGE:-caddy:2}
+    depends_on:
+      hydra-mcp:
+        condition: service_healthy
+    environment:
+      HYDRA_DOMAIN: ${HYDRA_DOMAIN}
+      HYDRA_UPSTREAM: hydra-mcp:8765
+    ports:
+      - "80:80" # Let's Encrypt HTTP challenge, then redirect to HTTPS
+      - "443:443"
+      - "443:443/udp" # HTTP/3
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data # certificates: keep it, or Let's Encrypt rate limits may bite
+      - caddy_config:/config
+    restart: unless-stopped
+
+volumes:
+  data:
+  caddy_data:
+  caddy_config:
